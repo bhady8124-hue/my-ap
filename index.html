@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة الثقلين - المهندس عباس هادي</title>
+<link rel="manifest" 
+href="manifest.json">
+    <style>
+        :root { --gold: #c9a063; --dark-overlay: rgba(0, 0, 0, 0.85); }
+        
+        body { 
+            font-family: 'Amiri', serif; 
+            margin: 0; 
+            color: white; 
+            /* خلفية مكتبة فخمة ثابتة */
+        background:
+url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=1974')
+no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        /* طبقة تعتيم فوق الخلفية لتوضيح الكلام */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark-overlay); z-index: -1;
+        }
+
+       header {
+    padding: 70px 20px;
+    text-align: center;
+    border-bottom: 2px solid rgba(201,160,99,0.4);
+    background:
+    linear-gradient(to bottom,
+    rgba(0,0,0,0.85),
+    rgba(0,0,0,0.55));
+
+    backdrop-filter: blur(12px);
+
+    box-shadow:
+    0 0 40px rgba(201,160,99,0.2);
+
+    position: relative;
+    overflow: hidden;
+}
+        header h1 { font-family: 'Reem Kufi'; color: var(--gold); font-size: 3.5rem; margin: 0; }
+        .engineer-name { color: #eee; font-family: 'Reem Kufi'; font-size: 1.2rem; margin-top: 10px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        /* شبكة الأقسام */
+        .categories-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .cat-card { 
+            background: rgba(20, 20, 20, 0.8); border: 1px solid var(--gold); 
+            padding: 40px 20px; border-radius: 15px; text-align: center; 
+            cursor: pointer; transition: 0.4s; backdrop-filter: blur(5px);
+        }
+        .cat-card:hover { transform: translateY(-10px); background: var(--gold); color: black; }
+        .cat-card h2 { font-family: 'Reem Kufi'; margin: 0; }
+
+        .cat-card::before {
+
+content:"✦";
+
+position:absolute;
+
+top:10px;
+left:50%;
+
+transform:translateX(-50%);
+
+color:rgba(201,160,99,0.35);
+
+font-size:1.4rem;
+
+text-shadow:
+0 0 10px gold;
+
+}
+        /* حاوية الكتب */
+        .books-container { display: none; }
+        .back-btn { 
+            background: var(--gold); color: black; border: none; padding: 12px 30px; 
+            font-family: 'Reem Kufi'; cursor: pointer; border-radius: 5px; font-weight: bold; margin-bottom: 30px;
+        }
+        
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .book-card { 
+            background: rgba(10, 10, 10, 0.9); border: 1px solid var(--gold); 
+            border-radius: 12px; padding: 25px; text-align: center; 
+            transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        
+        .book-card h3 { color: var(--gold); font-family: 'Reem Kufi'; font-size: 1.4rem; margin-bottom: 20px; min-height: 60px; }
+        
+        .btn-group { display: flex; gap: 10px; justify-content: center; }
+        .btn-group a { 
+            text-decoration: none; padding: 10px 20px; border-radius: 5px; 
+            font-weight: bold; font-size: 0.9rem; transition: 0.3s; 
+        }
+        .btn-open { background: var(--gold); color: black; }
+        .btn-down { border: 1px solid var(--gold); color: var(--gold); }
+        .btn-group a:hover { opacity: 0.8; transform: scale(1.05); }footer { text-align: center; padding: 40px; margin-top: 50px; border-top: 1px solid var(--gold); background: rgba(0,0,0,0.7); color: var(--gold); }
+        .hadith-box {
+    background: rgba(10, 10, 10, 0.85);
+    border: 1px solid var(--gold);
+    border-radius: 15px;
+    padding: 25px;
+    margin: 20px auto;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+.hadith-item p {
+    color: var(--gold);
+    font-size: 1.3rem;
+    font-family: 'Reem Kufi', sans-serif;
+    margin-bottom: 5px;
+}
+.hadith-item small {
+    color: #ffffff;
+    opacity: 0.7;
+    font-size: 0.9rem;
+}
+    /* نافذة عرض الكتاب داخل الموقع */
+#book-viewer {
+    display: none; /* مخفي بالبداية */
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 10000; /* ليكون فوق كل شيء */
+}
+#book-viewer iframe {
+    width: 100%; 
+    height: 90%;
+    border: none;
+}
+.close-btn {
+    color: white; 
+    background: #e74c3c; 
+    padding: 15px; 
+    cursor: pointer; 
+    text-align: center;
+    font-family: sans-serif;
+    font-weight: bold;
+}/* تأثير فخم للأزرار الرئيسية عند التمرير */
+.main-tabs button {
+    transition: all 0.3s ease-in-out !important;
+    box-shadow: 0 0 0px rgba(201, 160, 99, 0);
+}
+
+/* 🌟 نظام الفخامة القصوى وتأثيرات المشع الديناميكي (Glow) 🌟 */
+
+/* تحسين هيبة الخطوط والخلفية العامة */
+body {
+    background-color: #0d0d0d !important;
+    position: relative;
+}
+
+/* 1. تصميم الأزرار الملكية الثلاثة */
+.royal-btn {
+    position: relative;
+    padding: 16px 38px !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    font-family: 'Amiri', 'Reem Kufi', serif !important;
+    border-radius: 16px !important;
+    border: 2px solid rgba(201, 160, 99, 0.5) !important;
+    background: linear-gradient(135deg, #141f29 0%, #0b1116 100%) !important; /* تدرج كحلي ملكي داكن */
+    color: #c9a063 !important;
+    cursor: pointer;
+    margin: 8px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(201, 160, 99, 0.1) !important;
+}
+
+/* تأثير الهالة المضيئة (Flame/Glow) عند تمرير الماوس */
+.royal-btn:hover {
+    transform: translateY(-6px) scale(1.02) !important;
+    border-color: #f3cf96 !important;
+    color: #ffffff !important;
+    /* التوهج الناري الذهبي والأزرق المحيط بالزر */
+    box-shadow: 0 0 25px rgba(201, 160, 99, 0.6), 
+                0 0 50px rgba(34, 140, 245, 0.3), 
+                inset 0 0 15px rgba(255, 255, 255, 0.2) !important;
+}
+
+/* إضافة لمعة بريق داخل الزر عند الـ Hover */
+.royal-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    transition: 0.6s;
+}
+.royal-btn:hover::before {
+    left: 100%;
+}
+
+
+/* 2. كروت العلماء (إطارات منقوشة مشعة بالكامل) */
+.cat-card {
+
+    background:
+    linear-gradient(
+    145deg,
+    rgba(10,15,30,0.95),
+    rgba(5,5,10,0.95));
+
+    border: 2px solid rgba(201,160,99,0.35);
+
+    border-radius: 28px;
+
+    padding: 45px 20px;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition: 0.5s;
+
+    position: relative;
+
+    overflow: hidden;
+
+    box-shadow:
+    0 0 25px rgba(0,0,0,0.8),
+    inset 0 0 20px rgba(201,160,99,0.05);
+
+}
+.cat-card:hover {
+
+    transform:
+    translateY(-15px)
+    scale(1.03);
+
+    border-color:#f0c674;
+
+    box-shadow:
+
+    0 0 25px rgba(201,160,99,0.5),
+
+    0 0 70px rgba(201,160,99,0.25),
+
+    0 0 120px rgba(0,120,255,0.15);
+
+}
+
+/* النقوش الإسلامية العلوية والسفلية داخل الكارت */
+.cat-card::before, .cat-card::after {
+    content: '❖'; /* رمز نقش كلاسيكي */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(201, 160, 99, 0.2);
+    font-size: 0.9rem;
+    transition: all 0.4s;
+}
+.cat-card::before { top: 8px; }
+.cat-card::after { bottom: 8px; }
+
+.cat-card:hover::before, .cat-card:hover::after {
+    color: rgba(201, 160, 99, 0.9);
+    text-shadow: 0 0 8px #c9a063;
+}
+
+.cat-card h2 {
+    color: #c9a063 !important;
+    font-family: 'Amiri', serif !important;
+    font-weight: bold !important;
+    transition: all 0.4s !important;
+}
+.cat-card:hover h2 {
+    color: #ffffff !important;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.6) !important;
+}
+
+
+/* 3. شريط البحث (مُشع ومستدير بالكامل) */
+#mainSearch {
+    border: 2px solid rgba(201, 160, 99, 0.5) !important;
+    background: rgba(10, 15, 20, 0.9) !important;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(201, 160, 99, 0.1) !important;
+    transition: all 0.4s !important;
+}
+#mainSearch:focus {
+    border-color: #c9a063 !important;
+    box-shadow: 0 0 25px rgba(201, 160, 99, 0.5), inset 0 0 15px rgba(201, 160, 99, 0.2) !important;
+}
+
+
+/* 4. صندوق الأحاديث (لوحة تراثية منقوشة) */
+.hadith-box {
+    border: 2px solid rgba(201, 160, 99, 0.4) !important;background: rgba(20, 15, 10, 0.4) !important;
+    border-radius: 15px !important;
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(201, 160, 99, 0.05) !important;
+}
+.hadith-box::before {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px; right: 3px; bottom: 3px;
+    border: 1px solid rgba(201, 160, 99, 0.15);
+    border-radius: 12px;
+    pointer-events: none;
+}
+/* تأثير الطاقة الذهبية */
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top:0;
+    left:0;
+
+    background:
+    radial-gradient(circle at 20% 30%,
+    rgba(201,160,99,0.12),
+    transparent 25%),
+
+    radial-gradient(circle at 80% 70%,
+    rgba(0,120,255,0.10),
+    transparent 25%);
+
+    pointer-events:none;
+    z-index:-1;
+
+    animation: glowMove 10s infinite alternate;
+}
+
+@keyframes glowMove {
+
+    0% {
+        transform: scale(1)
+        translateY(0px);
+    }
+
+    100% {
+        transform: scale(1.1)
+        translateY(-20px);
+    }
+}.floating-light {
+
+position:fixed;
+
+width:500px;
+height:500px;
+
+background:
+radial-gradient(circle,
+rgba(201,160,99,0.15),
+transparent 70%);
+
+top:-100px;
+right:-100px;
+
+filter: blur(40px);
+
+pointer-events:none;
+
+animation:
+floatLight 8s infinite alternate;
+
+}
+
+@keyframes floatLight {
+
+0%{
+transform:
+translateY(0px)
+translateX(0px);
+}
+
+100%{
+transform:
+translateY(40px)
+translateX(-40px);
+}
+
+}/* شبكة الكروت للعلماء */
+.scholars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 1300px;
+    margin: 20px auto;
+    padding: 10px;
+}
+.scholar-card {
+    background: #1a1a1a !important; /* خلفية داكنة واضحة */
+    border: 2px solid #c9a063 !important;
+    border-radius: 15px !important;
+    padding: 20px !important;
+    cursor: pointer !important;
+    display: block !important; /* إجبار الكارت على الظهور */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
+    transition: all 0.3s ease !important;
+    text-align: center !important;
+    min-height: 100px !important;
+}
+.scholar-card:hover {
+    transform: translateY(-5px);
+    border-color: #ffffff;
+    box-shadow: 0 10px 25px rgba(201, 160, 99, 0.3);
+}
+.scholar-card h3 { color: #c9a063; margin: 10px 0 5px 0; font-size: 1.4rem; }
+.scholar-card p { color: #4895ef; font-size: 0.95rem; margin: 0; }
+
+/* اللوحة المنبثقة الضخمة (Pop-up Modal) */
+.modal {
+    display: none; 
+    position: fixed;
+    z-index: 9999;
+    left: 0; top: 0; width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.85);
+    backdrop-filter: blur(5px);
+    overflow-y: auto;
+}
+.modal-content {
+    background: linear-gradient(135deg, #0d1b2a, #1b263b);
+    border: 2px solid #c9a063;
+    margin: 5% auto;
+    padding: 30px;
+    width: 80%;
+    max-width: 850px;
+    border-radius: 20px;
+    text-align: right;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+}
+.close-btn {
+    position: absolute;
+    top: 15px; left: 20px;
+    color: #fff; font-size: 30px; font-weight: bold;
+    cursor: pointer;
+}
+.close-btn:hover { color: #c9a063; }
+.modal-header-box { display: flex; align-items: center; gap: 20px; border-bottom: 2px solid rgba(201, 160, 99, 0.3); padding-bottom: 15px; }
+.scholar-img { width: 120px; height: 120px; border-radius: 50%; border: 3px solid #c9a063; object-fit: cover; }
+.section-title { color: #c9a063; font-size: 1.3rem; border-right: 4px solid #c9a063; padding-right: 10px; margin-top: 15px; }
+.info-text { color: #ddd; line-height: 1.8; font-size: 1.15rem; text-align: justify; white-space: pre-line; }
+.books-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-right: 20px; }
+    </style>
+    
+</head>
+<body>
+
+    <div class="overlay"></div>
+<div class="floating-light"></div>
+
+    <header>
+        <h1>مكتبة الثقلين</h1>
+        <div class="engineer-name">تصميم وإشراف : عباس هادي مرسول</div>
+    </header>
+<div class="main-tabs" style="text-align: center; margin: 35px 0;">
+    <button class="royal-btn books-btn" onclick="showSection('books')">
+        <span class="btn-bg"></span>
+        <span class="btn-text">📚 الكتب </span>
+<button class="royal-btn btn-prayers" onclick="showSection('prayersSection')">📿 الأدعية والتعقيبات</button>
+<button class="royal-btn btn-ziyarat" onclick="showSection('ziyaratSection')">🕌 الزيارات الشريفة</button>
+ 
+<button class="royal-btn btn-quran" onclick="showSection('quranSection')">📖 القرآن الكريم</button>
+<button class="royal-btn btn-imams" onclick="showSection('imamsSection')">✨ الأئمة المعصوميون</button>
+<button class="royal-btn btn-scholars-old" onclick="showSection('scholarsSection'); drawScholars();">🌟 سير العلماء</button>
+</div>
+<div id="booksSection" style="display: block;"></div>
+<div id="searchContainer" style="display: block;">
+    <div class="search-section" style="text-align: center; padding: 20px; position: sticky; top: 0; z-index: 100; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);">
+        <input type="text" id="mainSearch" placeholder="🔍 ابحث عن أي كتاب..." onkeyup="searchGlobal()" style="width: 65%; padding: 12px 25px; border-radius: 50px; border: 2px solid #c9a063; background: rgba(0,0,0,0.8); color: white; font-size: 1.1rem; outline: none; font-family: 'Amiri';">
+    </div>
+</div>
+    <div class="container">
+        <div class="hadith-box">
+   <div class="hadith-item">
+      <p>"مَنْ سَلَكَ طَرِيقاً يَطْلُبُ فِيهِ عِلْماً سَلَكَ اللَّهُ بِهِ طَرِيقاً إِلَى الْجَنَّةِ"</p>
+      <small>ـ رسول الله (ص)</small>
+   </div>
+   
+   <hr style="border: 0; border-top: 1px solid rgba(212, 175, 55, 0.3); margin: 15px 0;">
+
+   <div class="hadith-item">
+      <p>"لَنْ تَجِدَا عِلْمًا صَحِيحًا إِلَّا شَيْئًا يَخْرُجُ مِنْ عِنْدِنَا أَهْلَ الْبَيْتِ"</p>
+      <small>ـ الإمام الباقر (عليه السلام)</small>
+   </div>
+</div>
+        <div class="categories-grid" id="catsMenu">
+            <div class="cat-card" onclick="openCat('السيستاني')"><h2>السيد علي السيستاني</h2></div>
+            <div class="cat-card" onclick="openCat('الصدر1')"><h2>السيد محمد باقر الصدر</h2></div>
+            <div class="cat-card" onclick="openCat('الصدر2')"><h2>السيد محمد محمد صادق الصدر</h2></div>
+            <div class="cat-card" onclick="openCat('المجلسي')"><h2>العلامة المجلسي</h2></div>
+            <div class="cat-card" onclick="openCat('الطباطبائي')"><h2>العلامة الطباطبائي</h2></div>
+            <div class="cat-card" onclick="openCat('متنوعة')"><h2>كتب متنوعة شاملة</h2></div>
+        </div>
+
+        <div class="books-container" id="booksDisplay">
+            <button class="back-btn" onclick="goBack()">🔙 العودة للأقسام</button>
+            <h1 id="catTitle" style="color: var(--gold); font-family: 'Reem Kufi'; text-align: center; margin-bottom: 40px;"></h1>
+            <div class="books-grid" id="grid"></div>
+        </div>
+        </div>
+<!-- قسم الأدعية والتعقيبات -->
+<div id="prayersSection" style="display: none; text-align: center; padding: 20px;">
+            <h2 style="color: #c9a063; font-family: 'Reem Kufi';">✨ الأدعية والتعقيبات المباركة</h2>
+            <div id="prayersGrid" class="books-grid" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px;"></div>
+        </div>
+<!-- قسم الزيارات الشريفة -->
+<div id="ziyaratSection" style="display: none; text-align: center; padding: 20px;">
+    <h2 style="color: #c9a063; font-family: 'Reem Kufi';">🕌 الزيارات الشريفة والمزارات</h2>
+    <p style="color: white;">هنا راح نلم كل الزيارات بدون نت بالخطوات الجاية.</p>
+</div>
+
+<!-- قسم القرآن الكريم -->
+<div id="quranSection" style="display: none; text-align: center; padding: 20px;">
+    <h2 style="color: var(--gold); font-family: 'Reem Kufi'; font-size: 2.5rem;">📖 القرآن الكريم الشريف</h2>
+    <div class="books-grid" id="quranPartsGrid"></div>
+</div>
+<!-- -- قسم الأئمة المعصومين الرئيسي الشامل -- -->
+<div id="imamsSection" style="display: none; text-align: center; padding: 20px;">
+    <h2 style="color: var(--gold); font-family: 'Reem Kufi'; font-size: 2.5rem;">✨ الأئمة المعصومون (عليهم السلام)</h2>
+    <div class="categories-grid" id="imamsGrid"></div>
+</div>
+
+<!-- -- لوحة عرض تفاصيل المعصومين -- -->
+<div id="imamDetailsPanel" style="display: none; margin-top: 30px;">
+    <button class="back-btn" onclick="backToImamsList()">🔙 عودة لقائمة المعصومين</button>
+    <h3 id="imamName" style="color: var(--gold); font-family: 'Reem Kufi'; font-size: 2rem;"></h3>
+    <p id="imamTitle" style="color: #aaa; font-size: 1.2rem;"></p>
+    <div id="imamBio" style="font-size: 1.3rem; line-height: 1.8; text-align: right; max-width: 800px; margin: 0 auto; color: white;"></div>
+</div>
+
+<!-- قسم سير العلماء الرئيسي الشامل -->
+<div id="scholarsSection" style="display: none; text-align: center; padding: 20px;">
+    <!-- 1. لوحة عرض الكروت والشبكة -->
+    <div id="scholarsMainPanel">
+        <h2 style="color: #c9a063; font-family: 'Reem Kufi'; font-size: 2.5rem; margin-bottom: 5px;">☀️ علماء الأعلام</h2>
+        <p style="color: #aaa; margin-bottom: 30px; font-family: 'Reem Kufi';">قراءة سيرتهم الذاتية وقصة حياتهم العطرة</p>
+        <div class="categories-grid" id="scholarsGrid"></div>
+    </div>
+    <!-- 2. لوحة عرض السيرة الذاتية (مخفية وتفتح من تدوس على عالم) -->
+    <div id="scholarDetailsPanel" style="display: none; margin-top: 30px; text-align: center; background: rgba(20, 20, 20, 0.6); padding: 30px; border-radius: 15px; border: 1px solid #c9a063; max-width: 850px; margin-left: auto; margin-right: auto;">
+        <button class="back-btn" onclick="backToScholarsList()" style="background: #c9a063; color: black; border: none; padding: 8px 20px; font-family: 'Reem Kufi'; font-size: 1rem; border-radius: 5px; cursor: pointer; margin-bottom: 20px; font-weight: bold;">⬅️ عودة لقائمة العلماء</button>
+        <img id="scholarImage"
+style="
+width:180px;
+height:180px;
+border-radius:50%;
+border:4px solid #c9a063;
+object-fit:cover;
+margin-bottom:20px;
+">
+        <h3 id="scholarName" style="color: #c9a063; font-family: 'Reem Kufi'; font-size: 2.2rem; margin-bottom: 5px;"></h3>
+        <p id="scholarTitle" style="color: #aaa; font-size: 1.1rem; font-style: italic; margin-bottom: 25px;"></p>
+        
+        <hr style="border: 0; border-top: 1px solid rgba(201, 160, 99, 0.3); margin-bottom: 25px;">
+        
+        <!-- هنا ينزل الكلام الراق والقصة -->
+        <div id="scholarBio" style="color: #e0e0e0; font-size: 1.35rem; line-height: 2; text-align: justify; direction: rtl; font-family: 'Reem Kufi'; padding: 0 15px;"></div>
+    </div>
+
+</div>
+</div>
+    </div>
+
+    <footer>
+        <p>جميع الحقوق محفوظة للمهندس عباس هادي © 2024</p>
+    </footer>
+    <script>
+
+  // تشغيل دالة البناء فور تحميل الصفحة
+window.addEventListener('DOMContentLoaded', drawScholars);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        const library = [
+            // السيد السيستاني
+            { t:"منهاج الصالحين ـ الجزء الأول", cat: "السيستاني",url:"books/menhaj1.pdf", img:"mnhaj1.jpg"  }, { t: "منهاج الصالحين ـ الجزء الثاني ", cat: "السيستاني", url: "books/menhaj2.pdf", img: "mnhaj2.jpg"  }, { t: " منهاج الصالحين ـ الجزء الثالث", cat: "السيستاني", url: "books/menhaj3.pdf", img: " mnhaj3.jpg" }, { t: "الوجيز في أحكام العبادات", cat: "السيستاني", url: "books/alwajiz.pdf", img: "الوجيز في احكام العبادات.jpg" }, { t: "شرح العروة الوثقى", cat: "السيستاني", url: "books/orvah.pdf", img: "العروة الوثقى.jpg" }, { t: "الصيام جنة من النار", cat: "السيستاني", url: "books/jonnah.pdf", img: "الصيام جنه من النار.jpg" }, { t: "قاعدة لا ضرر ولا ضرار ", cat: "السيستاني", url: "books/trar.pdf", img: "قاعدة لاضرر ولا ضرار.jpg" }, { t: "كتاب الفقه للمغتربين", cat: "السيستاني", url: "books/fakh.pdf", img: " الفقه للمغتربين.jpg" }, { t: "الرافد في علم الأصول", cat: "السيستاني", url: "books/alrafd.pdf", img: "الرافد في علوم الاصول.jpg" }, { t: " الفتاوى الميسّـرة", cat: "السيستاني", url: "books/maisr.pdf", img: "الفتاوى الميسره.jpg" }, { t: "  المساىل المنتخبه", cat: "السيستاني", url: "books/mmontakhab.pdf", img: "المساىل المنتخبه.jpg" }, { t: " مناسك الحج", cat: "السيستاني", url: "books/manasek.pdf", img: "مناسك الحج.jpg" },
+            // محمد باقر الصدر
+            { t: "فلسفتنا", cat: "الصدر1",url: "books/B-falsftana.pdf", img: "فلسفتنا.jpg" }, { t: "اقتصادنا", cat: "الصدر1",url: "books/B-aktasdan.pdf", img: "اقتصادنا.jpg" }, { t: "الأسس المنطقية للاستقراء", cat: "الصدر1",url: "books/B-alass.pdf", img: "الاسس المنطقيه.jpg" }, { t: "دروس في علم الأصول (الحلقات)", cat: "الصدر1",url: "books/B-dros.pdf", img: "دروس علم الاصول.jpg" }, { t: "البنك اللاربوي في الإسلام", cat: "الصدر1",url: "books/B-albank.pdf", img: "البنك الاربوبي.jpg" }, { t: "المدرسة القرآنية", cat: "الصدر1",url: "books/B-almdrsa.pdf", img: "المدرسه القرانيه.jpg" }, { t: "بحث حول المهدي", cat: "الصدر1",url: "books/B-bhath.pdf", img: "بحث حول الامام.jpg" }, { t: "اهل البيت ع تنوع ادوار ووحدة هدف", cat: "الصدر1",url: "books/B-ahal.pdf", img: "اهل البيت.jpg" }, { t: "الإسلام يقود الحياة", cat: "الصدر1",url: "books/B-alaslam.pdf", img: "الاسلام يقود الحياة.jpg" }, { t: "فتاوى واضحة", cat: "الصدر1",url: "books/B-ftaw.pdf", img: "الفتاوى الواضحه.jpg" }, { t: "لمحة فقهية تمهيدية", cat: "الصدر1",url: "books/B-lma.pdf", img: "تمهيد.jpg" }, { t: "غاية الفكر في علم الأصول", cat: "الصدر1",url: "books/B-alfkr.pdf" , img: "غاية الفكر.jpg"},
+            // محمد صادق الصدر
+            { t: "تاريخ الغيبه الصغراء 1 (موسوعة الامام المهدي )", cat: "الصدر2",url: "books/c-s.pdf", img: "الصغرى.jpg" }, { t: "تاريخ الغيبه الكبرى 2 (موسوعة الامام المهدي )", cat: "الصدر2",url: "books/c-K.pdf", img: "الكبرى.jpg"}, { t: "تاريخ ما بعد الضهور 3 (موسوعة الامام المهدي)", cat: "الصدر2",url: "books/c-tareh.pdf" , img: "بعد الضهور.jpg"}, { t: "اليوم الموعود 4 (موسوعة الامام المهدي)", cat: "الصدر2",url: "books/c-almoad.pdf", img: "اليوم الموعود.jpg"}, { t: "اصول علم الاصول", cat: "الصدر2",url: "books/c-asolll.pdf", img: "اصول علم الاصول.jpg" }, { t: " شذرات من فلسفة تاريخ الحسين ع ", cat: "الصدر2",url: "books/c-shthrat.pdf", img: "شذرات.jpg" }, { t: "اضواء على ثورة الحسين ع", cat: "الصدر2",url: "books/c-atoa.pdf", img: "اضواء.jpg" }, { t: "بين يدي القران", cat: "الصدر2",url: "books/c-ban.pdf", img: "بين يدين القران.jpg" }, { t: "الامر بين الامرين", cat: "الصدر2",url: "books/c-amar.pdf", img: "الامر بين الامرين.jpg" }, { t: "فقه الاخلاق 1", cat: "الصدر2",url: "books/c-fkh(1).pdf", img: "فقه الاخلاق2.jpg" }, { t: " فقه الاخلاق 2", cat: "الصدر2",url: "books/c-fkh (2).pdf", img: "فقه الاخلاق2.jpg" }, { t: "حب الذات وتأثيره في السلوك الإنساني", cat: "الصدر2",url: "books/c-hb.pdf", img: "حب الذات.jpg" }, { t: "مساىل في الحجاب", cat: "الصدر2",url: "books/c-msal.pdf", img: "الحجاب.jpg" }, { t: "فقه الفضاء", cat: "الصدر2",url: "books/c-alfta.pdf", img: "فقه الفضاء.jpg" }, { t: "فقه المجتمع", cat: "الصدر2",url: "books/c-mshtma.pdf", img: "فقه المجتمع.jpg" },
+            // المجلسي
+            { t: " زاد المعاد", cat: "المجلسي",url: "books/d-zad.pdf", img: "زاد المعاد.jpg" }, { t: "عين الحياة (1) ", cat: "المجلسي",url: "books/d-aan1.pdf", img: "عين الحياة1.jpg" }, { t: " عين الحياة (2)", cat: "المجلسي",url: "books/d-aan2.pdf", img: "عين الحياة2.jpg" }, { t: " حلية المتقين", cat: "المجلسي",url: "books/d-hlaa.pdf", img: "حلية المتقين.jpg" }, { t: "العقاىد ", cat: "المجلسي",url: "books/d-akat.pdf", img: "العقاىد.jpg" }, { t: "شرح الخطبه الكبرى للصديقه فاطمه الزهراء ع ", cat: "المجلسي",url: "books/d-shraah.pdf", img: "شرح الخطبه.png" }, { t: "مشكاة الانوار در فضاىل وادب قراىت القران ", cat: "المجلسي",url: "books/d-mshkat.pdf", img: "مشكاة.jpg" }, { t: " اسرار وعجاىب الكون", cat: "المجلسي",url: "books/d-asrar.pdf", img: "اسرار.jpg" },
+            // الطباطبائي{
+            { t: "علم الامام", cat: "الطباطبائي",url: "books/e-amam.pdf"}, { t: "حياة ما بعد الموت ", cat: "الطباطبائي",url: "books/e-haat.pdf" }, { t: " الانسان وا العقيده", cat: "الطباطبائي",url: "books/e-alansan.pdf" }, { t: " البرهان في المنطق", cat: "الطباطبائي",url: "books/e-brhan.pdf" }, { t: "رسالة في الولاية", cat: "الطباطبائي",url: "books/e-rsala.pdf" }, { t: "عالم الاخره", cat: "الطباطبائي",url: "books/e-alam.pdf" }, { t: "القرآن في الإسلام", cat: "الطباطبائي",url: "books/e-alkran.pdf" }, { t: " المراء في الإسلام ", cat: "الطباطبائي",url: "books/e-almraa.pdf" },
+            // متنوعة
+            { t: "سيرت الاىمه الاثنى عشر (1) ", cat: "متنوعة",url: "books/w-ashr1.pdf" }, { t: " سيرت الاىمه الاثنى عشر (2) ", cat: "متنوعة",url: "books/w-ashr2.pdf" }, { t: "نهج البلاغه ", cat: "متنوعة",url: "books/w-nhg.pdf" }, { t: "سراج القلوب", cat: "متنوعة",url: "books/w-srag.pdf" }, { t: "الصحيفه السجاديه", cat: "متنوعة",url: "books/w-sahh.pdf" }, { t: "كتاب الرجعه ", cat: "متنوعة",url: "books/w-rg.pdf" }, { t: "سر زياره عاشوراء ", cat: "متنوعة",url: "books/w-zara.pdf" }, { t: "التوبه والتاىبون ", cat: "متنوعة",url: "books/w-tobo.pdf" }, { t: "عقاىد الاماميه بين الساىل والمجيب ", cat: "متنوعة",url: "books/w-amm.pdf" }, { t: "الاسرى والشباب", cat: "متنوعة",url: "books/w-asrr.pdf" }, { t: "رحلة عشق", cat: "متنوعة",url: "books/w-rhla.pdf" }, { t: "الرجوع الى الله", cat: "متنوعة",url: "books/w-rgoo.pdf" }, { t:"ثلاث دقاىق في القيامه", cat: "متنوعة",url: "books/w-traa.pdf" }, { t: "اداب المتعلمين", cat: "متنوعة",url: "books/w-adb.pdf" }, { t: "انا والحسين", cat: "متنوعة",url: "books/w-ana.pdf" }, { t: " جهاد النفس", cat: "متنوعة",url: "books/w-ghad.pdf" }, { t: "رواىع القصص ", cat: "متنوعة",url: "books/w-roaa.pdf" }, { t: "سراج الغيبه", cat: "متنوعة",url: "books/w-sr.pdf" }, { t: " اخلاق اهل البيت ع", cat: "متنوعة",url: "books/w-ahll.pdf" }, { t: "  السيده ام البنين", cat: "متنوعة",url: "books/w-sida.pdf" }, { t: "القطره من بحار مناقب النبي والعتره (1)", cat: "متنوعة",url: "books/w-ktra1.pdf" }, { t: "القطره من مناقب النبي والعتره (2)", cat: "متنوعة",url: "books/w-ktra2.pdf" }
+        ];
+const prayersLibrary = [
+    { 
+        t: "دعاء كميل", 
+        img: "kumail.jpg", 
+        text:`
+دعاء كميل هو دعاء عظيم يُنسب إلى الإمام علي بن أبي طالب (ع)، وقد علمه الإمام لكُمَيْل بن زياد النخعي. يتميز هذا الدعاء بعمقه الروحي وفوائده الكبيرة في تقوية العلاقة بين الإنسان وربّه.
+
+كلمات دعاء كميل
+اللهُمَّ إنّي أسألُكَ بِرحَمتِكَ الَّتي وَسِعَت كُلَّ شيءٍ، وَبِقوَّتِكَ الَّتي قَهرتَ بِها كُلَّ شيءٍ، وَخضَعَ لَها كُلُّ شيءٍ، وَذَلَّ لَها كُلُّ شيءٍ، وَبِجَبَروتِكَ الَّتي غَلَبتَ بِها كُلَّ شيءٍ، وَبعَزَّتِكَ الَّتي لا يَقومُ لَها شيءٌ، وَبِعَظَمَتِكَ الَّتي مَلأت كُلَّ شيءٍ، وَبِسُلطانِكَ الَّذي عَلا كُلَّ شيءٍ، وَبِوَجهِكَ الباقي بَعدَ فَناءِ كُلِّ شيءٍ، وَبِأسمائِكَ الَّتي ملأت أركانَ كُلِّ شيءٍ، وَبِعِلمِكَ الَّذي أحاطَ بِكُلِّ شيءٍ، وَبِنورِ وَجهِكَ الَّذي أضاءَ لَهُ كُلُّ شيءٍ، يا نوُرُ يا قُدّوسُ، يا أوَّلَ الأوَّلينَ، وَيا آخِرَ الآخِرينَ. اللهُمَّ اغفِر ليَ الذُّنوبَ الَّتي تَهتِكُ العِصَمَ ، اللهُمَّ اغفِر ليَ الذُّنوبَ الَّتي تُنزِلُ النِّقَمَ. اللهُمَّ اغفِر ليَ الذُّنوبَ الَّتي تُغَيِّرُ النِّعَمَ، اللهُمَّ اغفِر ليَ الذُّنوبَ الَّتي تَحبِسُ الدُّعاءَ. اللهُمَّ اغفِر ليَ الّذنوبَ الّتي تُنزِلُ البَلاء. اللهُمَّ اغفِر لي كُلَّ ذَنبٍ أذنَبتُهُ، وَكُلَّ خَطيئَةٍ أخطَأتُها. اللهُمَّ إنّي أتَقَرَّبُ إلَيكَ بِذِكرِكَ وَأستَشفِعُ بِكَ إلى نَفسِكَ، وَأسألُكَ بِجوُدِكَ أن تُدنِيَني مِن قُربِكَ، وَأن تُوزِعَني شُكرَكَ، وأن تُلهِمَني ذِكرَكَ.
+
+اللهُمَّ إنّي أسألُكَ سُؤالَ خاضِعٍ مُتَذَلِّلٍ خاشِعٍ، أن تُسامِحَني وَتَرحَمَني، وَتَجعَلَني بِقِسَمِكَ راضياً قانِعاً، وَفي جَميعِ الأحوالِ مُتَواضِعاً. اللهُمَّ وَأسألُكَ سُؤالَ مَن اشتَدَّت فاقَتُهُ، وَأنزَلَ بِكَ عِندَ الشَّدائِدِ حاجَتَهُ، وَعَظُمَ فيما عِندَكَ رَغبَتُهُ. اللهُمَّ عَظُمَ سُلطانُكَ وَعَلا مَكانُكَ، وَخَفيَ مَكرُكَ، وَظَهَرَ أمرُكَ، وَغَلَبَ قَهرُكَ، وَجَرَت قُدرَتُكَ، وَلايُمكِنُ الفِرارُ مِن حُكومَتِكَ. اللهُمَّ لا أجِدُ لِذُنوبي غافِراً وَلا لِقَبائِحي ساتِراً، وَلا لِشيءٍ مِن عَمَليَ القَبيحِ بِالحَسَنِ مُبَدِّلاً غَيرَكَ، لا إلهَ إلاّ أنتَ، سُبحانَكَ وَبِحَمدِكَ ظَلَمتُ نَفسي، وَتَجَرَّأتُ بِجَهلي، وَسَكَنتُ إلى قَديمِ ذِكرِكَ لي، وَمَنِّكَ عَلَيَّ. اللهُمَّ مَولايَ كَم مِن قَبيحٍ سَتَرتَهُ، وَكَم مِن فادِحٍ مِنَ البَلاءِ أقَلتَهُ ، وَكَم مِن عِثارٍ وَقَيتَهُ، وَكَم مِن مَكروُهٍ دَفَعتَهُ، وَكَم مِن ثَناءٍ جَميلٍ لَستُ أهلاً لَهُ نَشَرتَهُ.
+
+اللهُمَّ عَظُمَ بَلائي، وَأفرَطَ بي سوءُ حالي، وَقَصُرَت بي أعمالي، وَقَعَدَت بي أغلالي وَحَبَسَني عَن نَفعي بُعدُ أمَلي ، وَخَدَعَتني الدُّنيا بِغُرورِها، وَنَفسي بِجِنايَتِها ، وَمِطالي يا سَيِّدي فَأسألُكَ بِعِزَّتِكَ أن لايَحجُبَ عَنكَ دُعائي سوءُ عَمَلي وَفِعالي، وَلاتَفضَحنِي بِخَفيِّ ما اطَّلَعتَ عَلَيهِ مِن سِرّي، وَلاتُعاجِلني بِالعُقوبَةِ عَلى ما عَمِلتُهُ في خَلَواتي مِن سوءِ فِعلي وَإساءَتي، وَدَوامِ تَفريطي وَجَهالَتي، وَكَثرَةِ شَهَواتي وَغَفلَتي، وَكُنِ اللهُمَّ بِعِزَّتِكَ لي في كُلِّ الأحوالِ رَؤوفاً، وَعَليَّ في جَميعِ الامورِ عَطوفاً. إلهي وَرَبّي مَن لي غَيرُكَ أسألَهُ كَشفَ ضُرّي وَالنَّظَرَ في أمري. إلهي وَمَولايَ أجرَيتَ عَلَيَّ حُكماً اتَّبَعتُ فيهِ هَوى نَفسي وَلَم أحتَرِس فيهِ مِن تَزيينِ عَدوّي، فَغَرَّني بِما أهوى وَأسعَدَهُ عَلى ذلِكَ القَضاءُ فَتَجاوَزتُ بِما جَرى عَلَيَّ مِن ذلِكَ بَعضَ حُدودِكَ، وَخالَفتُ بَعضَ أوامِرِكَ، فَلَكَ الحَمدُ عَلَيَّ في جَميعِ ذلِكَ وَلاحُجَّةَ لي فيما جَرى عَلَيَّ فيهِ قَضاؤُكَ، وَألزَمَني حُكمُكَ وَبَلاؤُكَ، وَقَد أتَيتُكَ يا إلهي بَعدَ تَقصيري وَإسرافي عَلى نَفسي مُعتَذِراً نادِماً مُنكَسِراً مُستَقيلاً مُستَغفِراً مُنيباً مُقِرّاً مُذعِنا مُعتَرِفاً، لا أجِدُ مَفَرّاً مِمّا كانَ مِنّي وَلا مَفزَعاً أتَوَجَّهُ إلَيهِ في أمري، غَيرَ قَبوُلِكَ عُذري وَإدخالِكَ إيايَ في سَعَةِ رَحمَتِكَ.
+
+اللهُمَّ فَاقبَل عُذري، وَارحَم شِدَّةَ ضُرّي وَفُكَّني مِن شَدِّ وَثاقي، يا رَبِّ ارحَم ضَعفَ بَدَني، وَرِقَّةَ جِلدي وَدِقَّةَ عَظمي، يا مَن بَدَأ خَلقي وَذِكري وَتَربيَتي وَبِرّي وَتَغذيَتي، هَبني لابتِداءِ كَرَمِكَ وَسالِفِ بِرِّكَ بي، يا إلهي وَسَيِّدي وَرَبّي، أتُراكَ مُعَذِّبي بِنارِكَ بَعدَ تَوحيدِكَ وَبَعدَما انطَوى عَلَيهِ قَلبي مِن مَعرِفَتِكَ، وَلَهِجَ بِهِ لِساني مِن ذِكرِكَ، وَاعتَقَدَهُ ضَميري مِن حُبِّكَ وَبَعدَ صِدقِ اعتِرافي وَدُعائي خاضِعاً لِرُبوبيَّتِكَ، هَيهاتَ أنتَ أكرَمُ مِن أن تُضَيِّعَ مَن رَبَّيتَهُ، أو تُبعِدَ مَن أدنَيتَهُ، أو
+[12/06/2026 09:26 م] رقمي 99: تُشَرِّدَ مَن آوَيتَهُ، أو تسلّم إلى البَلاءِ مَن كَفَيتَهُ وَرَحِمتَهُ، وَلَيتَ شِعري يا سَيِّدي وَإلهي وَمَولايَ أتُسَلِّطُ النّارَ عَلى وُجوهٍ خَرَّت لِعَظَمَتِكَ ساجِدَةً، وَعَلى ألسُنٍ نَطَقَت بِتَوحيدِكَ صادِقَةً وَبِشُكرِكَ مادِحَةً، وَعَلى قُلوبٍ اعتَرَفَت بِإلهيَّتِكَ مُحَقِّقَةً، وَعَلَى ضَمائِرَ حَوَت مِنَ العِلمِ بِكَ حَتّى صارَت خاشِعَةً، وَعَلى جَوارِحَ سَعَت إلى أوطانِ تَعَبُّدِكَ طائِعَةً، وَأشارَت بِاستغفاركَ مُذعِنَةً ما هكَذا الظَنُّ بِكَ وَلا اُخبِرنا بِفَضلِكَ عَنكَ يا كَريمُ، يا رَبِّ وَأنتَ تَعلَمُ ضَعفي عَن قَليلٍ مِن بَلاءِ الدُّنيا وَعُقوباتِها، وَمايَجري فيها مِنَ المَكارِهِ عَلى أهلِها، عَلى أنَّ ذلِكَ بَلاءٌ وَمَكروهٌ قَليلٌ مَكثُهُ، يَسيرٌ بَقاؤهُ قَصيٌر مُدَّتُهُ، فَكَيفَ احتِمالي لِبَلاءِ الآخِرَةِ وَجَليلِ وُقوعِ المَكارِهِ فيها، وَهُوَ بَلاءٌ تَطولُ مُدَّتُهُ وَيَدومُ مَقامُهُ وَلايُخَفَّفُ عَن أهلِهِ لأنَّهُ لايَكونُ إلاّ عَن غَضَبِكَ وَانتِقامِكَ وَسَخَطِكَ وَهذا ما لاتَقومُ لَهُ السَّماواتُ وَالأرضُ، يا سَيِّدي فَكَيفَ بي وَأنا عَبدُكَ الضَّعيفُ الذَّليلُ الحَقيرُ المِسكينُ المُستَكينُ يا إلهي وَرَبّي وَسَيِّدي وَمَولايَ، لأيِّ الاُمورِ إلَيكَ أشكو، وَلِما مِنها أضِجُّ وَأبكي، لأليمِ العَذابِ وَشِدَّتِهِ، أم لِطولِ البَلاءِ وَمُدَّتِهِ فَلَئِن صَيَّرتَني لِلعُقوباتِ مَعَ أعدائِكَ، وَجَمَعتَ بَيني وَبَينَ أهلِ بَلائِكَ، وَفَرَّقتَ بَيني وَبَينَ أحِبّائِكَ وَأوليائِكَ ؛
+
+فَهَبني يا إلهي وَسَيِّدي وَمَولايَ وَرَبّي، صَبَرتُ عَلى عَذابِكَ فَكَيفَ أصبِرُ عَلى فِراقِكَ وَهَبني صَبَرتُ عَلى حَرِّ نارِكَ فَكَيفَ أصبِرُ عَنِ النَّظَرِ إلى كَرامَتِكَ أم كَيفَ أسكُنُ في النّارِ وَرَجائي عَفوُكَ فَبِعِزَّتِكَ يا سَيِّدي وَمَولايَ اُقسِمُ صادِقاً، لَئِن تَرَكتَني ناطِقاً لأضِجَّنَّ إلَيكَ بَينَ أهلِها ضَجيجَ الآمِلينَ ، وَلأصرُخَنَّ إلَيكَ صُراخَ المُستَصرِخينَ، وَلأبكيَنَّ عَلَيكَ بُكاءَ الفاقِدينَ، وَلأُناديَنَّكَ أينَ كُنتَ يا وَليَّ المُؤمِنينَ، يا غايَةَ آمالِ العارِفينَ، يا غيا ثَ المُستَغيثينَ ، يا حَبيبَ قُلوُبِ الصّادِقينَ، وَيا إلهَ العالَمينَ، أفَتُراكَ، سُبحانَكَ يا إلهي وَبِحَمدِكَ تَسمَعُ فيها صَوتَ عَبدٍ مُسلِمٍ سُجِنَ فيها بِمُخالَفَتِهِ، وَذاقَ طَعمَ عَذابِها بِمَعصيَتِهِ، وَحُبِسَ بَينَ أطباقِها بِجُرمِهِ وَجَريرَتِهِ، وَهُوَ يَضِجُّ إلَيكَ ضَجيجَ مُؤَمِّلٍ لِرَحمَتِكَ، وَيُناديكَ بِلِسانِ أهلِ تَوحيدِكَ، وَيَتَوَسَّلُ إلَيكَ بِرُبوبيَّتِكَ، يا مَولايَ فَكَيفَ يَبقى في العَذابِ وَهُوَ يَرجوُ ماسَلفَ مِن حِلمِكَ أم كَيفَ تُؤلِمُهُ النَّارُ وَهُوَ يا مَلُ فَضلَكَ وَرَحمَتَكَ أم كَيفَ يُحرِقُهُ لَهيبُها وَأنتَ تَسمَعُ صَوتَهُ وَتَرى مَكانَهُ أم كَيفَ يَشتَمِلُ عَلَيهِ زَفيرُها وَأنتَ تَعلَمُ ضَعفَهُ أم كَيفَ يَتَقَلقَلُ بَينَ أطباقِها وَأنتَ تَعلَمُ صِدقَهُ أم كَيفَ تَزجُرُهُ زَبانيَتُها وَهُوَ يُناديكَ يا رَبَّه أم كَيفَ يَرجو فَضلَكَ في عِتقِهِ مِنها فَتَترُكُهُ فيها هَيهاتَ ما ذَلِكَ الظَنُّ بِكَ وَلا المُعروفُ مِن فَضلِكَ، وَلا مُشبِهٌ لِما عامَلتَ بِهِ الموَحِّدينَ مِن بِرِّكَ وَإحسانِكَ فَبِاليَقينِ أقَطَعُ لَولا ما حَكَمتَ بِهِ مِن تَعذيبِ جاحِديكَ، وَقَضَيتَ بِهِ مِن إخلادِ مُعانِديكَ، لَجَعلتَ النَّارَ كُلَّها بَرداً وَسَلاماً، وَما كَانَ لأحَدٍ فيها مَقَرّاً وَلا مُقاماً ، لكِنَّكَ تَقَدَّسَت أسماؤُكَ أقسَمتَ أن تَملَأها مِنَ الكافِرينَ مِنَ الجِنَّةِ وَالنَّاسِ أجمَعينَ، وَأن تُخَلِّدَ فيها المُعانِدينَ، وَأنتَ جَلَّ ثَناؤُكَ قُلتَ مُبتَدِئاً، وَتَطَوَّلتَ بِالإنعامِ مُتَكَرِّماً أفَمَن كانَ مُؤمِناً كَمَن كانَ فاسِقاً لا يَستَوونَ.
+
+إلهي وَسَيِّدي، فَأسألُكَ بِالقُدرَةِ الَّتي قَدَّرتَها، وَبِالقَضيَّةِ الَّتي حَتَمتَها وَحَكَمتَها، وَغَلَبتَ مَن عَلَيهِ أجرَيتَها، أن تَهَبَ لي في هذِهِ اللّيلَةِ وَفي هذِهِ السَّاعَةِ، كُلَّ جُرمٍ أجرَمتُهُ، وَكُلَّ ذَنبٍ أذنَبتُهُ، وَكُلَّ قَبيحٍ أسرَرتُهُ، وَكُلَّ جَهلٍ عَمِلتُهُ، كَتَمتُهُ أو أعَلَنتُهُ، أخفَيتُهُ أو أظهَرتُهُ، وَكُلَّ سَيِّئَةٍ أمَرتَ بِإثباتِها الكِرامَ الكاتِبينَ، الَّذينَ وَكَّلتَهُم بِحِفظِ ما يَكونُ مِنّي، وَجَعَلتَهُم شُهوداً عَلَيّ مَعَ جَوارِحي، وَكُنتَ أنتَ الرَّقيبَ عَلَيَّ مِن وَرائِهِم، وَالشَّاهِدَ لِما خَفِيَ عَنهُم وَبِرَحمَتِكَ أخفَيتَهُ، وَبِفَضلِكَ سَتَرتَهُ، وَأن توَفِّرَ حَظّي مِن كُلِّ خَيرٍ أنزَلتَهُ ، أو إحسانٍ فَضَّلتَهُ ، أو بِرٍّ نَشَرتَهُ ، أو رِزقٍ بَسَطتَهُ ، أو ذَنبٍ تَغفِرُهُ، أو خَطأٍ تَستُرُهُ، يا رَبِّ يا رَبِّ يا رَبِّ، يا إلهي وَسَيِّدي وَمَولايَ وَمالِكَ رِقّي، يا مَن بِيَدِهِ
+[12/06/2026 09:26 م] رقمي 99: ناصِيَتي، يا عَليماً بِضُرّي وَمَسكَنَتي، يا خَبيراً بَفَقري وَفاقَتي، يا رَبِّ يا رَبِّ يا رَبِّ، أسألُكَ بِحَقِكَ وَقُدسِكَ وَأعظَمِ صِفاتِكَ وَأسمائِكَ، أن تَجعَلَ أوقاتي مِنَ اللّيلِ وَالنَّهارِ بَذِكرِكَ مَعمورَةً، وَبِخِدمَتِكَ مَوصولَةً، وَأعمالي عِندَكَ مَقبولَةً، حَتَّى تَكونَ أعمالي وأورادي كُلُّها وِرداً وَاحِداً، وَحالي في خِدمَتِكَ سَرمَداً.
+
+يا سَيِّدي يا مَن عَلَيهِ مُعَوَّلي، يا مَن إلَيهِ شَكَوتُ أحوالي، يا رَبِّ يا رَبِّ يا رَبِّ، قَوِّ عَلى خِدمَتِكَ جَوارِحي وَاشدُد عَلى العَزيمَةِ جَوانِحي، وَهَب ليَ الجِدَّ في خَشيَتِكَ، وَالدَّوامَ في الاتِّصالِ بِخِدمَتِكَ حَتَّى أسرَحَ إلَيكَ في مَيا دينِ السابِقينَ، واُسرِعَ إلَيكَ في البارِزينَ ، وَأشتاقَ إلى قُربِكَ في المُشتاقينَ، وَأدنوَ مِنكَ دُنوَّ المُخلِصينَ، وَأخافَكَ مَخافَةَ الموقِنينَ، وَأجتَمِعَ في جِوارِكَ مَعَ المُؤمِنينَ.
+
+اللهُمَّ وَمَن أرادَني بِسوءٍ فَأرِدهُ، وَمَن كادَني فَكِدهُ، وَاجعَلني مِن أحسَنِ عَبيدِكَ نَصيباً عِندَكَ، وَأقرَبِهِم مَنزِلَةً مِنكَ، وَأخَصِّهِم زُلفَةً لَدَيكَ فِإنَّهُ لا يُنالُ ذلِكَ إلاّ بِفَضلِكَ، وَجُد لي بِجودِكَ، وَاعطِف عَلَيَّ بَمَجدِكَ وَاحفَظني بِرَحمَتِكَ، وَاجعَل لِساني بِذِكرِكَ لَهِجاً، وَقَلبي بِحُبِّكَ مُتَيَّماً ، وَمُنَّ عَلَيَّ بِحُسنِ إجابَتِكَ، وَأقِلني عَثرَتي، وَاغفِر زَلَّتي، فَإنَّكَ قَضيتَ عَلى عِبادِكَ بِعِبادَتِكَ، وَأمَرتَهُم بِدُعائِكَ، وَضَمِنتَ لَهُمُ الإجابَةَ، فَإلَيكَ يا رَبِّ نَصَبتُ وَجهي، وَإلَيكَ يا رَبِّ مَدَدتُ يَدي، فَبِعِزَّتِكَ استَجِب لي دُعائي، وَبَلِّغني مُنايَ، وَلا تَقطَع مِن فَضلِكَ رَجائي، وَاكفِني شَرَّ الجِنِّ وَالإنسِ مِن أعدائي. يا سَريعَ الرِّضا اغفِر لِمَن لا يَملِكُ إلاّ الدُّعاءَ، فَإنَّكَ فَعَّالٌ لِما تَشاءُ، يا مَن اسمُهُ دَواءٌ، وَذِكرُهُ شِفاءٌ، وَطاعَتُهُ غِنىً، ارحَم مَن رَأسُ مالِهِ الرَّجاءُ وَسِلاحُهُ البُكاءُ، يا سَابِغَ النِّعَمِ، يا دافِعَ النِّقَمِ، يا نورَ المُستَوحِشينَ في الظُّلَمِ، يا عالِماً لا يُعَلَّمُ، صَلِّ عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَافعَل بي ما أنتَ أهلُهُ، وَصَلَّى اللهُ عَلى رَسولِهِ وَالأئِمَّةِ المَيا مينِ مِن آلِهِ وَسَلَّمَ تَسليماً `
+    },
+    { 
+        t: "دعاء الصباح", 
+        img: "sabah.jpg", 
+        text:` امسح هذه العبارة بالكامل ولصق نص دعاء الصباح هنا `
+    },
+    { 
+        t: "زيارة عاشوراء", 
+        img: "ashura.jpg", 
+        text:` امسح هذه العبارة بالكامل ولصق نص زيارة عاشوراء هنا `
+    }
+];
+      function render(data) {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    
+    if(data.length === 0) {
+        grid.innerHTML = '<h2 style="text-align:center; width:100%; color:var(--gold);">عذراً، لم يتم العثور على الكتاب..</h2>';
+        return;
+    }
+
+    data.forEach(book => {
+        const bookPath = book.url ? book.url : "#";
+        // إذا الكتاب مابيه صورة بالمصفوفة، نخليه فارغ أو ياخذ الصورة الافتراضية mnhag1.jpg
+        const bookImage = book.img ? book.img : "mnhag1.jpg"; 
+        
+        grid.innerHTML += ` 
+            <div class="book-card">
+                <img src="${bookImage}" alt="${book.t}" class="book-cover" onerror="this.style.display='none';" style="width: 140px; height: 200px; object-fit: cover; border-radius: 8px; border: 2px solid var(--gold); margin: 0 auto 15px auto; display: block; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+                
+                <h3>${book.t}</h3>
+                <div class="btn-group">
+                  <a href="${bookPath}" target="_blank">
+                     class="btn-open">📖 فتح الكتاب</a>
+                    <a href="${bookPath}" download="${book.t}.pdf" class="btn-down">📥 تنزيل</a>
+                </div>
+            </div>`;
+    });
+}
+const scholarsList = [
+{
+name:"زرارة بن أعين",
+title:"من كبار أصحاب الإمام الباقر والصادق (ع)",
+img:"images/zurara.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"هشام بن الحكم",
+title:"متكلم وفيلسوف مدرسة أهل البيت",
+img:"images/hisham.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد بن يعقوب الكليني",
+title:"صاحب كتاب الكافي",
+img:"images/kulayni.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد بن علي الصدوق",
+title:"رئيس المحدثين",
+img:"images/saduq.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد بن محمد النعمان (الشيخ المفيد)",
+title:"شيخ الطائفة في عصره",
+img:"images/mufid.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"الشريف المرتضى",
+title:"علم الهدى",
+img:"images/murtada.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد بن الحسن الطوسي",
+title:"شيخ الطائفة",
+img:"images/tusi.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"أمين الإسلام الطبرسي",
+title:"صاحب تفسير مجمع البيان",
+img:"images/tabrasi.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"الحسن بن يوسف الحلي",
+title:"العلامة الحلي",
+img:"images/hilli.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد باقر المجلسي",
+title:"صاحب بحار الأنوار",
+img:"images/majlisi.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"مرتضى الأنصاري",
+title:"خاتم الفقهاء والمجتهدين",
+img:"images/ansari.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد كاظم الخراساني",
+title:"صاحب كفاية الأصول",
+img:"images/khorasani.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"أبو القاسم الخوئي",
+title:"المرجع الأعلى",
+img:"images/khoei.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"روح الله الخميني",
+title:"قائد الثورة الإسلامية",
+img:"images/khomeini.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد باقر الصدر",
+title:"فيلسوف الإسلام المعاصر",
+img:"images/baqir_sadr.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+},
+{
+name:"محمد صادق الصدر",
+title:"قائد صلاة الجمعة",
+img:"images/sadiq_sadr.jpg",
+bio:"اكتب السيرة الطويلة هنا..."
+}
+];
+function drawScholars() {
+    const grid = document.getElementById('scholarsGrid');
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    document.getElementById('scholarsMainPanel').style.display = 'block';
+    document.getElementById('scholarDetailsPanel').style.display = 'none';
+
+    scholarsList.forEach((s, index) => {
+
+        const card = document.createElement('div');
+        card.className = 'scholar-card';
+        card.style.cursor = 'pointer';
+
+        card.innerHTML = `
+            <h3 style="color:#c9a063;">${s.name}</h3>
+            <p style="color:#aaa;">${s.title}</p>
+       ` ;
+
+        card.onclick = function() {
+            showScholarBio(index);
+        };
+
+        grid.appendChild(card);
+
+    });
+}
+
+// 2. دالة فتح خانة السيرة الذاتية وقصة الحياة للعالم بأسلوب راقٍ
+function showScholarBio(index) {
+    const scholar = scholarsList[index];
+    
+    // تعبئة البيانات باللوحة الفخمة
+    document.getElementById('scholarName').innerText = scholar.name;
+    document.getElementById('scholarTitle').innerText = scholar.title;
+    document.getElementById('scholarBio').innerText = scholar.bio;
+    document.getElementById('scholarImage').src = scholar.img;
+    
+    // سحب الشاشة: إخفاء كروت قائمة العلماء وإظهار لوحة القصة الذاتية
+    document.getElementById('scholarsMainPanel').style.display = 'none';
+    document.getElementById('scholarDetailsPanel').style.display = 'block';
+}
+
+// 3. دالة زر العودة مالت العلماء
+function backToScholarsList() {
+    document.getElementById('scholarDetailsPanel').style.display = 'none';
+    document.getElementById('scholarsMainPanel').style.display = 'block';
+}
+
+// تشغيل البناء فور تحميل الصفحة
+window.addEventListener('DOMContentLoaded', drawScholars);
+
+        function openCat(catCode) {
+            const filtered = library.filter(b => b.cat === catCode);
+            document.getElementById('catsMenu').style.display = 'none';
+            document.getElementById('booksDisplay').style.display = 'block';
+            
+            const titles = { 
+                'السيستاني': 'مؤلفات السيد علي السيستاني', 
+                'الصدر1': 'مؤلفات الشهيد محمد باقر الصدر', 
+                'الصدر2': 'مؤلفات الشهيد محمد صادق الصدر',
+                'المجلسي': 'مؤلفات العلامة المجلسي',
+                'الطباطبائي': 'مؤلفات العلامة الطباطبائي',
+                'متنوعة': 'كتب متنوعة شاملة'
+            };
+            
+            document.getElementById('catTitle').innerText = titles[catCode];
+            render(filtered);
+            window.scrollTo(0, 0);
+        }function goBack() {
+            document.getElementById('catsMenu').style.display = 'grid';
+            document.getElementById('booksDisplay').style.display = 'none';
+        }
+        function searchGlobal() {
+    let q = document.getElementById('mainSearch').value.toLowerCase();
+    if (q.length > 0) {
+        document.getElementById('catsMenu').style.display = 'none';
+        document.getElementById('booksDisplay').style.display = 'block';
+        document.getElementById('catTitle').innerText = "نتائج البحث الشامل";
+        render(library.filter(b => b.t.toLowerCase().includes(q)));
+    } else {
+        goBack(); // يرجع للأقسام إذا مسحت النص
+    }
+}
+async function viewBook(url) {
+    const viewer = document.getElementById('book-viewer');
+    const container = document.getElementById('pdf-render-container');
+    container.innerHTML = '<h2 style="color:white; margin-top:50px;">جاري التحميل...</h2>';
+    viewer.style.display = 'block';
+
+    try {
+        // نستخدم الرابط المباشر اللي كنت تستخدمه حتى ما يوكف الشغل
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js`;
+        
+        const loadingTask = pdfjsLib.getDocument(url);
+        const pdf = await loadingTask.promise;
+        container.innerHTML = ''; // مسح كلمة جاري الفتح
+
+        // دالة رسم الصفحات (وحدة وحدة مثل ما ردت)
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const viewport = page.getViewport({ scale: 1.0 }); // حجم مناسب للموبايل
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            canvas.style.width = "100%"; 
+            canvas.style.marginBottom = "15px";
+            
+            container.appendChild(canvas);
+            
+            await page.render({
+                canvasContext: context,
+                viewport: viewport
+            }).promise;
+        }
+    } catch (error) {
+        container.innerHTML = '<h2 style="color:white;">خطأ في فتح الكتاب</h2>';
+        console.error(error);
+    }
+}
+
+function closeBook() {
+    document.getElementById('book-viewer').style.display = 'none';
+    document.getElementById('pdf-render-container').innerHTML = '';
+}
+</script>
+<div id="book-viewer" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; overflow-y:auto;">
+    <div onclick="closeBook()" style="color:white; background:red; padding:15px; text-align:center; cursor:pointer;">إغلاق الكتاب X</div>
+    <div id="pdf-render-container" style="text-align:center;">
+        </div>
+</div>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+    }
+    
+  function showSection(sectionName) {
+
+    // إخفاء جميع الأقسام
+    const hadithBox = document.querySelector('.hadith-box');
+    const catsMenu = document.getElementById('catsMenu');
+    const booksSection = document.getElementById('booksSection');
+    const searchContainer = document.getElementById('searchContainer');
+
+    const prayersSection = document.getElementById('prayersSection');
+    const ziyaratSection = document.getElementById('ziyaratSection');
+    const quranSection = document.getElementById('quranSection');
+    const imamsSection = document.getElementById('imamsSection');
+    const scholarsSection = document.getElementById('scholarsSection');
+
+    if (hadithBox) hadithBox.style.display = 'none';
+    if (catsMenu) catsMenu.style.display = 'none';
+    if (booksSection) booksSection.style.display = 'none';
+    if (searchContainer) searchContainer.style.display = 'none';
+
+    if (prayersSection) prayersSection.style.display = 'none';
+    if (ziyaratSection) ziyaratSection.style.display = 'none';
+    if (quranSection) quranSection.style.display = 'none';
+    if (imamsSection) imamsSection.style.display = 'none';
+    if (scholarsSection) scholarsSection.style.display = 'none';
+
+    // الكتب
+    if (sectionName === 'books') {
+        if (hadithBox) hadithBox.style.display = 'block';
+        if (catsMenu) catsMenu.style.display = 'grid';
+        if (booksSection) booksSection.style.display = 'block';
+        if (searchContainer) searchContainer.style.display = 'block';
+    }
+
+    // الأدعية
+ else if (sectionName === 'prayersSection') {
+    if (prayersSection) prayersSection.style.display = 'block';
+    renderPrayers(); // 👈 ضيف هذا السطر هنا بالظبط
+}
+    // الزيارات
+    else if (sectionName === 'ziyaratSection') {
+        if (ziyaratSection) ziyaratSection.style.display = 'block';
+    }
+
+    // القرآن
+    else if (sectionName === 'quranSection') {
+        if (quranSection) quranSection.style.display = 'block';
+
+        if (typeof buildQuranParts === "function") {
+            buildQuranParts();
+        }
+    }
+
+    // المعصومين
+    else if (sectionName === 'imamsSection') {
+        if (imamsSection) imamsSection.style.display = 'block';
+
+        const imamsGrid = document.getElementById('imamsGrid');
+        const imamDetailsPanel = document.getElementById('imamDetailsPanel');
+
+        if (imamsGrid) imamsGrid.style.display = 'grid';
+        if (imamDetailsPanel) imamDetailsPanel.style.display = 'none';
+
+        if (typeof buildImamsMenu === "function") {
+            buildImamsMenu();
+        }
+    }
+
+    // العلماء
+    else if (sectionName === 'scholarsSection') {
+
+        if (scholarsSection) {
+            scholarsSection.style.display = 'block';
+        }
+
+        const scholarsMainPanel =
+            document.getElementById('scholarsMainPanel');
+
+        const scholarDetailsPanel =
+            document.getElementById('scholarDetailsPanel');
+
+        if (scholarsMainPanel)
+            scholarsMainPanel.style.display = 'grid';
+
+        if (scholarDetailsPanel)
+            scholarDetailsPanel.style.display = 'none';
+
+        if (typeof drawScholars === "function") {
+            drawScholars();
+        }
+    }
+}
+// ==========================================
+// 🎈 كود توليد البيانات للأقسام الجديدة (القرآن والأئمة)
+// ==========================================
+
+const imamsData = [
+    {
+        name: "النبي محمد المصطفى (ص)",
+        title: "اللقب: خاتم الأنبياء والمرسلين، الصادق الأمين",
+        bio: "<b>السيرة:</b> هو محمد بن عبد الله (ص)، ولد في مكة المكرمة، بُعث رحمة للعالمين ليعيد البشرية إلى توحيد الله وخُلق الإسلام العظيم.<br><br><b>قصة جميلة:</b> كان للنبي جارٌ يهودي يؤذيه ويلقي النفايات أمام منزله كل يوم. وفي يوم من الأيام، خرج النبي ولم يجد الأذى، فسأل عن جاره وعلم أنه مريض، فذهب فوراً لزيارته والاطمئنان عليه. تعجب اليهودي من هذا الخلق العظيم الخالي من الانتقام، فبكى ونطق بالشهادتين ودخل الإسلام."
+    },
+    {
+        name: "الإمام علي المرتضى (ع)",
+        title: "اللقب: أمير المؤمنين، حيدر الكرار، يعسوب الدين",
+        bio: "<b>السيرة:</b> هو أول الأئمة، ولد داخل الكعبة المشرفة، وصي رسول الله وباب مدينة علمه، وقائد المعارك وأعدل الحكام بعد النبي.<br><br><b>قصة جميلة:</b> في ليلة المبيت، عندما تآمرت قريش على قتل النبي (ص) في فراشه، تقدم الإمام علي بكل شجاعة وهو يعلم بالخطر، ونام في فراش النبي ليوهم المشركين أن النبي لا زال موجوداً، مفدياً بنفسه لسلامة الرسول والرسالة، فأنزل الله بحقه قرآناً يُتلى."
+    },
+    {
+        name: "السيدة فاطمة الزهراء (ع)",
+        title: "اللقب: سيدة نساء العالمين، البتول، أم أبيها",
+        bio: "<b>السيرة:</b> هي بنت رسول الله (ص) وزوجة أمير المؤمنين، وأم السبطين الحسن والحسين، مركز النور الإلهي والمثل الأعلى للمرأة المسلمة.<br><br><b>قصة جميلة:</b> في ليلة زفافها، طرق الباب سائل مسكين يطلب ثوباً، فلم تتردد السيدة فاطمة (ع) لحظة واحدة، وقامت بخلع ثوب زفافها الجديد المدفوع لها، وأعطته للمسكين آثرت به على نفسها، ولبست ثوبها القديم، فأنزل الله جبريل بثياب من الجنة."
+    },
+    {
+        name: "الإمام الحسن المجتبى (ع)",
+        title: "اللقب: كريم أهل البيت، سبط النبي الأكبر",
+        bio: "<b>السيرة:</b> الإمام الثاني، قاد الأمة بحكمة بالغة وحقن دماء المسلمين بصلحه الشهير، وكان يوزع كل أمواله على الفقراء والمحتاجين.<br><br><b>قصة جميلة:</b> مر الإمام الحسن (ع) على جماعة من الفقراء يأكلون كسراً من الخبز على الأرض، فدعوه لمشاركتهم، فنزل عن فرسه على الفور وأكل معهم قائلاً: 'إن الله لا يحب المستكبرين'. ثم دعاهم جميعاً إلى بيته، فأطعمهم وأكرمهم وكسى ثيابهم."
+    },
+    {
+        name: "الإمام الحسين الشهيد (ع)",
+        title: "اللقب: سيد الشهداء، قتيل العبرات، أبو الأحرار",
+        bio: "<b>السيرة:</b> الإمام الثالث، سبط الرسول الذي ضحى بكل ما يملك في كربلاء لإحياء دين جده، ورفض الظلم لتبقى منارة الحق شامخة.<br><br><b>قصة جميلة:</b> في طريق كربلاء، التقى الإمام الحسين (ع) بجيش الحر بن يزيد الرياحي (وكان جيشاً تابعاً للأعداء)، وجدهم الحسين قد أشرفوا على الهلاك من شدة العطش في الصحراء. لم يعاملهم كأعداء، بل أمر رجاله فوراً بسقاية الجيش بأكمله، بل وحتى خيولهم، مبرزاً أسمى آيات الرحمة الإنسانية."
+    },
+    {
+        name: "الإمام علي ابن الحسين السجاد (ع)",
+        title: "اللقب: زين العابدين، ذو الثفنات",
+        bio: "<b>السيرة:</b> الإمام الرابع، شهد فاجعة كربلاء، وقاد الأمة بالدعاء والعبادة وعلمها الحقوق من خلال 'الصحيفة السجادية' ورسالة الحقوق.<br><br><b>قصة جميلة:</b> كان الإمام السجاد يحمل جراب الخبز والمؤن على ظهره بالليل ويدور بها على بيوت فقراء المدينة وهم لا يعرفونه، فلم يعلموا من كان يطعمهم إلا بعد وفاته (ع) حين انقطعت تلك المعونات وظهور أثر الجراب والخطوط على ظهره المبارك."
+    },
+    {
+        name: "الإمام محمد الباقر (ع)",
+        title: "اللقب: باقر علم النبيين",
+        bio: "<b>السيرة:</b> الإمام الخامس، فجر ينابيع العلم والمعرفة وأسس الصرح الفكري والجامعة العلمية الكبرى لنشر فقه أهل البيت (ع).<br><br><b>قصة جميلة:</b> جاءه رجل من الحاقدين وشتمه بكلمات قاسية ومسيئة، فما كان من الإمام الباقر (ع) إلا أن تبسم في وجهه برفق وهدوء وقال له: 'إن كنت صادقاً غفر الله لي، وإن كنت كاذباً غفر الله لك'. انصعق الرجل من هذا الحلم والأخلاق الشامخة وندم واعتذر فوراً."
+    },
+    {
+        name: "الإمام جعفر الصادق (ع)",title: "اللقب: الصادق، رئيس المذهب الجعفري",
+        bio: "<b>السيرة:</b> الإمام السادس، عاصرت فترة إمامته ازدهاراً علمياً هائلاً، وتتلمذ على يديه أكثر من 4000 عالم في مختلف العلوم والطب والكيمياء.<br><br><b>قصة جميلة:</b> ضاع كيس مال من أحد الحجاج في المدينة، فرأى الإمام الصادق يصلي ولم يعرفه، فاتهمه بالسرقة! أنهى الإمام صلاته وبكل هدوء أخذ الحاج إلى منزله وأعطاه من ماله الخاص كتعويض. وعندما عاد الحاج إلى الفندق وجد كيس ماله الأصلي، فعاد معتذراً وخجلاً، فرفض الإمام استرجاع المال قائلاً: 'شيء خرج من يدي لا يعود'."
+    },
+    {
+        name: "الإمام موسى الكاظم (ع)",
+        title: "اللقب: باب الحوائج، الكاظم الغيظ",
+        bio: "<b>السيرة:</b> الإمام السابع، قضى شطراً كبيراً من حياته الشريفة مطاميراً في سجون العباسيين، وضُرب به المثل الصبر وكظم الغيظ وعتمة السجون.<br><br><b>قصة جميلة:</b> أرسل السجان امرأة إلى زنزانة الإمام الكاظم (ع) بقصد مضايقته وإغرائه، ولكن عندما دخلت ورأت هيبته وخشوعه وسجوده الطويل لله تأثرت بنوره، فجلست تسبح وتستغفر الله تائبة، وتحولت من امرأة سوء إلى عابدة زاهدة بفضل بركة الإمام الحاضرة."
+    },
+    {
+        name: "الإمام علي ابن موسى الرضا (ع)",
+        title: "اللقب: غريب طوس، أنيس النفوس, الضامن",
+        bio: "<b>السيرة:</b> الإمام الثامن، أُكره على انتقال إلى خراسان وفرضت عليه ولاية العهد، ونشر معارف الإسلام عبر مناظراته العلمية الكبرى مع الأديان.<br><br><b>قصة جميلة:</b> يُروى أن صياداً نصب شباكه لصيد غزال في الصحراء، فلجأ الغزال إلى الإمام الرضا (ع) مستجيراً به، فتحدث الإمام مع الصياد ليطلق سراحه وضمن للغزال أن يذهب ليرضع أطفاله ويعود. تعجب الصياد، وعندما عاد الغزال ومعه أطفاله وفي بعهده، أطلق الصياد سراحه إكراماً للإمام وضمانته."
+    },
+    {
+        name: "الإمام محمد الجواد (ع)",
+        title: "اللقب: الجواد، التقي، أصغر الأئمة عمراً",
+        bio: "<b>السيرة:</b> الإمام التاسع، تسلم الإمامة الإلهية وهو ابن سبع سنين، وأبهر كبار علماء عصره وعواصم الخلافة بحكمته وعلمه اللامتناهي.<br><br><b>قصة جميلة:</b> اجتمع قاضي القضاة 'يحيى بن أكثم' والإمام الجواد في مجلس الخليفة، فأراد القاضي إحراج الإمام لصغر سنه وسأله مسألة فقهية معقدة في الصيد للمُحرم. فقام الإمام الجواد بتفريع المسألة إلى أكثر من عشرين شقاً وسأله عن أي شق يقصد! فَبُهت القاضي وعجز عن الرد وعرفت الأمة فضل علم الإمام الإلهي."
+    },
+    {
+        name: "الإمام علي الهادي (ع)",
+        title: "اللقب: الهادي، النقي",
+        bio: "<b>السيرة:</b> الإمام العاشر، عاش محاصراً في سامراء تحت رقابة المتوكل العباسي الشديدة، وقام بتهيئة الأمة عبر نظام الوكلاء للغيبة.<br><br><b>قصة جميلة:</b> سعى بعض الوشاة عند المتوكل بأن الإمام الهادي (ع) يجمع السلاح والأموال في بيته للثورة. فاقتحم الجنود بيته ليلاً على حين غرة، فوجدوا الإمام في غرفة طين مغلقة، يرتدي ثوباً من صوف، وهو مستقبل القبلة يترنم بآيات القرآن وليس عنده سوى الرمل، فبكى المتوكل من هيبته وزهده."
+    },
+    {
+        name: "الإمام الحسن العسكري (ع)",
+        title: "اللقب: العسكري، الزكي",
+        bio: "<b>السيرة:</b> الإمام الحادي عشر، فرضت عليه الإقامة الجبرية في معسكر سامراء، وهو والد منقذ البشرية الإمام المهدي (عج).<br><br><b>قصة جميلة:</b> سُلِّم الإمام العسكري (ع) إلى سجانين غلاظ وقساة القلوب لتعذيبه والتضييق عليه، ولكن بعد أيام قليلة فقط من مرافقته ورؤية عبادته صيام نهار وقصام ليله، تغيرت قلوبهم بالكامل وأصبحوا من أشد الناس عبادة وخشوعاً وإجلالاً للإمام الحنون."
+    },
+    {
+        name: "الإمام المهدي المنتظر (عج)",
+        title: "اللقب: صاحب العصر والزمان، القائم، بقية الله",
+        bio: "<b>السيرة:</b> الإمام الثاني عشر والأخير، غاب عن الأنظار بأمر الله ليحفظه، وهو حي يرزق يرعى الأمة، وسيظهر ليملأ الأرض قسطاً وعدلاً كما ملئت ظلماً وجوراً.<br><br><b>قصة جميلة:</b> قصة اللقاء به مع 'إسماعيل الهرقلي'؛ حيث أصيب إسماعيل بمرض عجز عنه الأطباء، فخرج يستغيث بالله وبصاحب الزمان، فظهر له الإمام المهدي (عج) في الطريق ومسح على جرحه بيده المباركة فبرئ في نفس اللحظة تماماً، ولما فحصوه كبار الأطباء صدموا وقالوا: 'هذا مداواة عيسى المسيح أو معجزة إلهية'."
+    }
+];
+function buildQuranParts() {
+    let grid = document.getElementById('quranPartsGrid');
+    if (!grid) return;
+    grid.innerHTML = ''; 
+    
+    for (let i = 1; i <= 30; i++) {
+        let card = document.createElement('div');
+        card.className = 'book-card';
+        card.onclick = function() {
+            if (typeof openBook === "function") {
+                // تخلصنا من النص العربي بالداخل حتى ما يضرب عندك القوس بالـ VS Code
+                viewBook("quran/part" + i + ".pdf");
+            }
+        };
+        card.innerHTML = "<h3>📖 الجزء " + i + "</h3>";
+        grid.appendChild(card);
+    }
+}
+function buildImamsMenu() {
+    let grid = document.getElementById('imamsGrid');
+    if(!grid) return;
+    grid.innerHTML = ''; 
+    imamsData.forEach((imam, index) => {
+        let card = document.createElement('div');
+        card.className = 'cat-card'; 
+        card.onclick = () => showImamDetails(index);
+        card.innerHTML = `
+            <div class="corner-pattern"></div>
+            <h2>${imam.name}</h2>`
+        ;
+        grid.appendChild(card);
+    });
+}
+
+function showImamDetails(index) {
+    let imam = imamsData[index];
+    let imamsGrid = document.getElementById('imamsGrid');
+    let imamDetailsPanel = document.getElementById('imamDetailsPanel');
+    
+    if(imamsGrid) imamsGrid.style.display = 'none';
+    if(imamDetailsPanel) imamDetailsPanel.style.display = 'block';
+    
+    let nameEl = document.getElementById('imamName');
+    let titleEl = document.getElementById('imamTitle');
+    let bioEl = document.getElementById('imamBio');
+    
+    if(nameEl) nameEl.innerText = imam.name;
+    if(titleEl) titleEl.innerText = imam.title;
+    if(bioEl) bioEl.innerHTML = imam.bio;
+}
+
+function backToImamsList() {
+    let imamsGrid = document.getElementById('imamsGrid');
+    let imamDetailsPanel = document.getElementById('imamDetailsPanel');
+    if(imamDetailsPanel) imamDetailsPanel.style.display = 'none';
+    if(imamsGrid) imamsGrid.style.display = 'grid';
+}
+// دالة عرض الأدعية تلقائياً بصفحتها الخاصة
+
+function renderPrayers() {
+    const prayersGrid = document.getElementById('prayersGrid');
+    if (!prayersGrid) return;
+    prayersGrid.innerHTML = '';
+
+    prayersLibrary.forEach((prayer, index) => {
+        const prayerImage = prayer.img ? prayer.img : "mnhag1.jpg"; 
+
+        prayersGrid.innerHTML += `
+            <div class="book-card">
+                <img src="${prayerImage}" alt="${prayer.t}" class="book-cover" onerror="this.style.display='none';" style="width: 140px; height: 200px; object-fit: cover; border-radius: 8px; border: 2px solid var(--gold); margin: 0 auto 15px auto; display: block; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+                <h3>${prayer.t}</h3>
+                <div class="btn-group" style="display: flex; justify-content: center;">
+                    <button onclick="openPrayerModal(${index})" class="btn-open" style="width: 100%; text-align: center; cursor: pointer; border: none; padding: 10px; font-weight: bold;">📖 قراءة</button>
+                </div>
+            </div>`;
+    });
+}
+function openPrayerModal(index) {
+    const prayer = prayersLibrary[index];
+    
+    // إنشاء نافذة القراءة بوسط الشاشة
+    const modal = document.createElement('div');
+    modal.id = 'prayerModal';
+    modal.style = `
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.95); z-index: 9999; display: flex;
+        justify-content: center; align-items: center; padding: 20px;
+    ;`
+    
+    modal.innerHTML = `
+        <div style="background: #1a1a1a; border: 2px solid #c9a063; width: 100%; max-width: 600px; height: 85vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+            <div style="background: #242424; padding: 15px; border-bottom: 1px solid #c9a063; display: flex; justify-content: space-between; align-items: center; direction: rtl;">
+                <h3 style="color: #c9a063; margin: 0; font-family: 'Reem Kufi'; font-size: 22px;">✨ ${prayer.t}</h3>
+                <button onclick="document.getElementById('prayerModal').remove()" style="background: none; border: none; color: #fff; font-size: 28px; cursor: pointer;">×</button>
+            </div>
+            <div style="padding: 25px; overflow-y: auto; color: #f5f5f5; font-size: 22px; line-height: 2.2; text-align: center; white-space: pre-line; font-family: 'Amiri', serif; direction: rtl; background: #1a1a1a;">
+                ${prayer.text}
+            </div>
+        </div>;`
+    
+    document.body.appendChild(modal);
+}
+</script>
+
+</body>
+</html>
